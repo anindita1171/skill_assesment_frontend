@@ -1,8 +1,9 @@
 /* eslint-disable no-unused-vars */
 import TOAAdminDashboard from "./Pages/TOA/TOAAdminDashboard";
 import TOAHome from "./Pages/TOA/TOAHome";
-import TPDashboard from "./Pages/TOA/TPDashboard";
+import AssessorDashboard from "./Pages/TOA/AssessorDashboard";
 import ProtectedTOARoute from "./Pages/TOA/ProtectedTOARoute";
+import AssessorResetPassword from "./Pages/TOA/AssessorResetPassword";
 import React, { useEffect } from "react";
 import AdminDashboard from "./Pages/Admin/AdminDashboard";
 import { Route, Routes, useLocation } from "react-router-dom";
@@ -179,21 +180,27 @@ const App = () => {
         </Route>
 
         
-{/* TOA Portal Routes */}
-
+{/* TOA Portal Routes: Assessor and Admin only */}
 <Route path="/toa" element={<TOAHome />} />
 
-<Route
-  path="/toa/admin-dashboard"
-  element={<TOAAdminDashboard />}
-/>
-
-<Route element={<ProtectedTOARoute />}>
+<Route element={<ProtectedTOARoute role="ADMIN" />}>
   <Route
-    path="/toa/tp-dashboard"
-    element={<TPDashboard />}
+    path="/toa/admin-dashboard"
+    element={<TOAAdminDashboard />}
   />
 </Route>
+
+<Route element={<ProtectedTOARoute role="ASSESSOR" />}>
+  <Route
+    path="/toa/tp-dashboard"
+    element={<AssessorDashboard />}
+  />
+</Route>
+
+<Route
+  path="/assessor-reset-password"
+  element={<AssessorResetPassword />}
+/>
 
 
 
