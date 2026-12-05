@@ -46,7 +46,6 @@ export default function TOAAdminDashboard() {
   const [batchDate, setBatchDate] = useState(
     new Date().toISOString().slice(0, 10)
   );
-  const [batchName, setBatchName] = useState("RailTel");
   const [batchBusy, setBatchBusy] = useState(false);
   const [busyId, setBusyId] = useState("");
   const [selectedAssessor, setSelectedAssessor] = useState(null);
@@ -216,7 +215,7 @@ export default function TOAAdminDashboard() {
         },
         body: JSON.stringify({
           batchDate,
-          batchName,
+          batchName: "RailTel",
           assessorIds: selected,
         }),
       });
@@ -802,16 +801,6 @@ ${rows || `<tr><td colspan="${attendance ? 7 : 6}">No assessors assigned to this
             <form onSubmit={createBatch} className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <label className="text-sm">
-                  Batch Name
-                  <input
-                    value={batchName}
-                    onChange={(event) => setBatchName(event.target.value)}
-                    className="mt-1 w-full rounded-lg border p-2.5"
-                    required
-                  />
-                </label>
-
-                <label className="text-sm">
                   Batch Date
                   <input
                     type="date"
@@ -888,7 +877,7 @@ ${rows || `<tr><td colspan="${attendance ? 7 : 6}">No assessors assigned to this
                     return <tr key={id} className="align-top odd:bg-white even:bg-slate-50 hover:bg-indigo-50/50">
                       <td className="border-b p-3 font-semibold text-slate-500">{index + 1}</td>
                       <td className="border-b p-3"><span className="font-bold text-indigo-800">{batch.batchCode}</span></td>
-                      <td className="border-b p-3"><div className="font-semibold text-slate-900">{batch.batchName}</div><div className="mt-1 text-xs text-slate-500">Date: {batch.batchDate || "—"}</div><div className="mt-1 text-xs text-slate-500">Status: {batch.status || "—"}</div></td>
+                      <td className="border-b p-3"><div className="text-xs text-slate-500">Date: {batch.batchDate || "—"}</div><div className="mt-1 text-xs text-slate-500">Status: {batch.status || "—"}</div></td>
                       <td className="border-b p-3">{batch.assessorCount ?? 0}</td>
                       <td className="border-b p-3"><div>{batch.invoiceStatus || "Not Generated"}</div>{batch.invoiceNumber && <div className="mt-1 text-xs text-slate-500">{batch.invoiceNumber}<br/>{money(batch.invoiceAmount)}</div>}</td>
                       <td className="border-b p-3">{batch.resultUploadedAt ? <span className="text-emerald-700">Uploaded</span> : <span className="text-slate-500">Not uploaded</span>}</td>
