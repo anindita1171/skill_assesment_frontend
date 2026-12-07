@@ -91,8 +91,8 @@ const TOAHome = () => {
         <header className="bg-gradient-to-r from-slate-950 via-indigo-950 to-indigo-800 px-6 py-9 text-white md:px-10">
           <div className="mx-auto max-w-3xl text-center">
             <div className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl border border-white/20 bg-white/10 text-2xl">TOA</div>
-            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-200">RailTel · Assessment Operations</p>
-            <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl">TOA Portal</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.25em] text-indigo-200"></p>
+            <h1 className="mt-3 text-3xl font-bold tracking-tight md:text-4xl"></h1>
             <p className="mt-3 text-sm text-indigo-100 md:text-base">Assessor onboarding, approval, examination and certification</p>
           </div>
         </header>
