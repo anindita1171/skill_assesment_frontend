@@ -12,11 +12,27 @@ const fields = [
   ["aadhaar", "Aadhaar Number", "text"],
 ];
 const uploads = [
-  ["certificate10th", "10th Certificate", "required"], ["certificate12th", "12th / Intermediate Certificate"],
-  ["certificateGraduation", "Graduation Certificate"], ["certificatePostGraduation", "Post Graduation Certificate"],
-  ["certificatePhD", "PhD Certificate"], ["photograph", "Photograph", "required"],
-  ["aadhaarPdf", "Aadhaar PDF"], ["experienceCertificate", "Experience Certificate"],
+  ["certificate10th", "10th Certificate"],
+  ["certificate12th", "12th / Intermediate Certificate"],
+  ["certificateGraduation", "Graduation Certificate"],
+  ["certificatePostGraduation", "Post Graduation Certificate"],
+  ["certificatePhD", "PhD Certificate"],
+  ["photograph", "Photograph"],
+  ["aadhaarPdf", "Aadhaar PDF"],
+  ["experienceCertificate", "Experience Certificate"],
 ];
+
+// Documents required for the selected highest qualification.
+// Requirements are cumulative: higher qualifications require the previous certificates too.
+const qualificationDocuments = {
+  "10th": ["certificate10th"],
+  "Intermediate / 12th": ["certificate10th", "certificate12th"],
+  "Graduation": ["certificate10th", "certificate12th", "certificateGraduation"],
+  "Post Graduation": ["certificate10th", "certificate12th", "certificateGraduation", "certificatePostGraduation"],
+  "PhD": ["certificate10th", "certificate12th", "certificateGraduation", "certificatePostGraduation", "certificatePhD"],
+};
+
+const alwaysRequiredDocuments = ["photograph", "aadhaarPdf"];
 const documentKeys = {
   certificate10th: "tenth", certificate12th: "twelfth", certificateGraduation: "graduation",
   certificatePostGraduation: "postGraduation", certificatePhD: "phd", photograph: "photograph",
@@ -82,7 +98,33 @@ export default function AssessorDashboard() {
 
   const save = async (e, submit = false) => {
     e?.preventDefault();
-    setBusy(true); setError(""); setMessage("");
+    setError("");
+    setMessage("");
+
+    // A document is available if it was uploaded now or already exists on the profile.
+    const hasDocument = (key) => Boolean(docs[key] || profile.documents?.[documentKeys[key]]);
+    const hasExperience =
+      profile.experienceYears !== "" &&
+      profile.experienceYears !== null &&
+      Number(profile.experienceYears) > 0;
+
+    const requiredDocuments = [
+      ...alwaysRequiredDocuments,
+      ...(qualificationDocuments[profile.qualification] || ["certificate10th"]),
+      ...(hasExperience ? ["experienceCertificate"] : []),
+    ];
+    const missingDocuments = requiredDocuments.filter((key) => !hasDocument(key));
+
+    if (missingDocuments.length > 0) {
+      const missingLabels = missingDocuments
+        .map((key) => uploads.find(([uploadKey]) => uploadKey === key)?.[1] || key)
+        .join(", ");
+      setError(`Please upload the following required document(s): ${missingLabels}.`);
+      setTab("Profile & Documents");
+      return;
+    }
+
+    setBusy(true);
     try {
       const fd = new FormData();
       Object.entries(profile).forEach(([k, v]) => {
@@ -197,15 +239,27 @@ export default function AssessorDashboard() {
             <section className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm md:p-6">
               <div className="mb-5"><h2 className="text-lg font-bold text-slate-900">Upload Documents</h2><p className="mt-1 text-sm text-slate-500">PDF, JPG or PNG; maximum 5 MB per file. Photograph must be JPG/PNG. Aadhaar and experience certificates must be PDF.</p></div>
               <div className="grid gap-4 md:grid-cols-2">
-                {uploads.map(([key, label, required]) => (
-                  <label key={key} className="block rounded-xl border border-slate-200 p-4 text-sm font-medium text-slate-700">
-                    {label}{required === "required" && <span className="text-rose-600"> *</span>}
-                    <input className="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700" type="file"
-                      accept={key === "photograph" ? "image/jpeg,image/png" : key === "aadhaarPdf" || key === "experienceCertificate" ? ".pdf" : "application/pdf,image/jpeg,image/png"}
-                      disabled={locked} onChange={(e) => setDocs((p) => ({ ...p, [key]: e.target.files?.[0] || null }))} />
-                    <span className="mt-2 block text-xs text-slate-500">{docs[key]?.name || (profile.documents?.[documentKeys[key]] ? "Document already uploaded" : "No file uploaded yet")}</span>
-                  </label>
-                ))}
+                {uploads.map(([key, label]) => {
+                  const hasExperience =
+                    profile.experienceYears !== "" &&
+                    profile.experienceYears !== null &&
+                    Number(profile.experienceYears) > 0;
+                  const required = alwaysRequiredDocuments.includes(key)
+                    || (qualificationDocuments[profile.qualification] || ["certificate10th"]).includes(key)
+                    || (key === "experienceCertificate" && hasExperience);
+                  const alreadyUploaded = Boolean(profile.documents?.[documentKeys[key]]);
+                  return (
+                    <label key={key} className="block rounded-xl border border-slate-200 p-4 text-sm font-medium text-slate-700">
+                      {label}{required && <span className="text-rose-600"> *</span>}
+                      <input className="mt-3 block w-full text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3 file:py-2 file:font-semibold file:text-indigo-700" type="file"
+                        accept={key === "photograph" ? "image/jpeg,image/png" : key === "aadhaarPdf" || key === "experienceCertificate" ? ".pdf" : "application/pdf,image/jpeg,image/png"}
+                        disabled={locked}
+                        required={required && !alreadyUploaded && !docs[key]}
+                        onChange={(e) => setDocs((p) => ({ ...p, [key]: e.target.files?.[0] || null }))} />
+                      <span className="mt-2 block text-xs text-slate-500">{docs[key]?.name || (alreadyUploaded ? "Document already uploaded" : required ? "Required — no file uploaded yet" : "Optional — no file uploaded yet")}</span>
+                    </label>
+                  );
+                })}
               </div>
             </section>
 
